@@ -65,6 +65,11 @@ public final class Config {
     public PriceMode priceMode = PriceMode.SELL;
     public boolean popups = true;
     public boolean sounds = true;
+    /**
+     * Each roll is revealed by a coin toss in the middle of the screen; the helmet's chat line waits until the
+     * coin lands.
+     */
+    public boolean coinFlip = true;
     /** After each drop, a short chat line with what it was worth. */
     public boolean chatValue = true;
     /**

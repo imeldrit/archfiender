@@ -12,6 +12,7 @@ import com.eldrit.archfiender.data.DataStore;
 import com.eldrit.archfiender.data.DropRecord;
 import com.eldrit.archfiender.data.Ledger;
 import com.eldrit.archfiender.data.PlayerData;
+import com.eldrit.archfiender.hud.CoinFlip;
 import com.eldrit.archfiender.hud.Popups;
 import com.eldrit.archfiender.medal.Medal;
 import com.eldrit.archfiender.price.PriceService;
@@ -101,31 +102,57 @@ public final class Tracker {
 
     // ---- Chat → drops ----------------------------------------------------------------------------
 
-    /** Every system chat message comes through here (not the action bar). */
-    public static void onGameMessage(Component message, boolean overlay) {
-        if (overlay) return;
+    /**
+     * Every system chat message comes through here (not the action bar). Returns false to keep a message out of
+     * chat for now: with the coin flip on, the line that reveals a roll waits until the coin lands.
+     */
+    public static boolean onGameMessage(Component message, boolean overlay) {
+        if (overlay) return true;
         String text = message.getString();
         // Cheap test first: almost no message is ours.
         if (!text.contains("WOMP WOMP!") && !text.contains("JACKPOT!") && !text.contains("Archfiend Helmet")
-                && !text.startsWith("WOW! ") && !text.contains(" chance!")) return;
-        for (HelmetDrop drop : PARSER.accept(text)) handle(drop);
+                && !text.startsWith("WOW! ") && !text.contains(" chance!")) return true;
+        List<HelmetDrop> drops = PARSER.accept(text);
+        if (drops.isEmpty()) return true;
+        boolean flip = CoinFlip.enabled();
+        for (int i = 0; i < drops.size(); i++) {
+            // One message can finish more than one roll; it comes back with the last coin.
+            Component held = flip && i == drops.size() - 1 ? message : null;
+            handle(drops.get(i), flip, held);
+        }
+        return !flip;
     }
 
     /** Prices a drop off-thread, then records it on the game thread. */
     public static void handle(HelmetDrop drop) {
+        handle(drop, false, null);
+    }
+
+    /**
+     * Prices a drop off-thread and, with {@code flip}, tosses the coin for it; the drop is recorded on the game
+     * thread once both the price is in and the coin has landed.
+     */
+    private static void handle(HelmetDrop drop, boolean flip, Component held) {
         long at = System.currentTimeMillis();
         pricing++;
-        PriceService.quote(drop.item())
-                .completeOnTimeout(new PriceService.Quote(null, 0, false), PRICE_WAIT_SECONDS, TimeUnit.SECONDS)
+        CompletableFuture<PriceService.Quote> price = PriceService.quote(drop.item())
+                .completeOnTimeout(new PriceService.Quote(null, 0, false), PRICE_WAIT_SECONDS, TimeUnit.SECONDS);
+        CompletableFuture<Void> landed = flip ? CoinFlip.start(drop, held, price) : CompletableFuture.completedFuture(null);
+        price.thenCombine(landed, (quote, ignored) -> quote)
                 .thenAccept(quote -> Minecraft.getInstance().execute(() -> {
                     pricing = Math.max(0, pricing - 1);
                     String tag = quote.tag() != null ? quote.tag() : PriceService.tagFor(drop.item());
-                    record(DropRecord.of(drop, at, tag, quote.price(), quote.found()));
+                    record(DropRecord.of(drop, at, tag, quote.price(), quote.found()), flip);
                 }));
     }
 
     /** Adds a priced drop to both ledgers, then streaks, Hall of Fame, achievements and alerts. */
     public static void record(DropRecord drop) {
+        record(drop, false);
+    }
+
+    /** As {@link #record(DropRecord)}; {@code flipped} means the coin already played its sound. */
+    private static void record(DropRecord drop, boolean flipped) {
         PlayerData data = data();
         List<DropRecord> history = data.total.recent;
         DropRecord previous = history.isEmpty() ? null : history.get(history.size() - 1);
@@ -148,7 +175,7 @@ public final class Tracker {
 
         List<Achievement> unlocked = Achievements.check(new Achievements.Context(data, drop, previous, threshold));
         markDirty();
-        tell(drop, rare);
+        tell(drop, rare, flipped);
         for (Achievement a : unlocked) Popups.achievement(a);
 
         // Medal clip, numbered by how many times this item has now been doubled (or deleted), all time.
@@ -157,11 +184,11 @@ public final class Tracker {
         Medal.clip(drop, number);
     }
 
-    private static void tell(DropRecord drop, boolean rare) {
+    private static void tell(DropRecord drop, boolean rare, boolean flipped) {
         Config config = Config.get();
         boolean doubled = drop.type == DropType.DOUBLED;
         if (rare) Popups.rareDrop(drop);
-        else if (config.sounds) Popups.playDropSound(doubled);
+        else if (config.sounds && !flipped) Popups.playDropSound(doubled);
 
         if (!config.chatValue) return;
         LocalPlayer player = Minecraft.getInstance().player;

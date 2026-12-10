@@ -51,6 +51,7 @@ public final class TrackerHud {
             Ledger ledger = ledger();
             if (!(hud.hideWhenEmpty && ledger.recent.isEmpty())) draw(g, mc, ledger, false);
         }
+        CoinFlip.extract(g, mc);
         Popups.extract(g, mc);
     }
 

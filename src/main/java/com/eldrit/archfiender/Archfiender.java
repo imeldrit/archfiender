@@ -2,6 +2,7 @@ package com.eldrit.archfiender;
 
 import com.eldrit.archfiender.config.Config;
 import com.eldrit.archfiender.gui.ArchScreen;
+import com.eldrit.archfiender.hud.CoinFlip;
 import com.eldrit.archfiender.hud.TrackerHud;
 import com.eldrit.archfiender.price.PriceService;
 import net.fabricmc.api.ClientModInitializer;
@@ -30,12 +31,13 @@ public final class Archfiender implements ClientModInitializer {
         Config.load();
         PriceService.loadNames(false);
 
-        ClientReceiveMessageEvents.GAME.register(Tracker::onGameMessage);
+        ClientReceiveMessageEvents.ALLOW_GAME.register(Tracker::onGameMessage);
         TrackerHud.register();
         Commands.register();
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             Tracker.tick();
+            CoinFlip.update();
             if (pendingScreen != null) {
                 Screen screen = pendingScreen.get();
                 pendingScreen = null;
@@ -43,7 +45,10 @@ public final class Archfiender implements ClientModInitializer {
             }
         });
         ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> Tracker.data());
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> Tracker.saveNow());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> {
+            CoinFlip.flush();
+            Tracker.saveNow();
+        });
         ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
             Tracker.saveNow();
             Config.save();

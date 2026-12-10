@@ -714,6 +714,8 @@ public final class ArchScreen extends Screen {
         y = section(g, x, y + 4, width, "ALERTS");
         y = toggleRow(g, "set.popups", x, y, width, "Pop-ups", "Achievements and rare drops slide in at the top right.",
                 c.popups, v -> c.popups = v);
+        y = toggleRow(g, "set.coinFlip", x, y, width, "Coin flip reveal",
+                "A coin toss shows each roll; the chat line waits until it lands.", c.coinFlip, v -> c.coinFlip = v);
         y = toggleRow(g, "set.sounds", x, y, width, "Sounds", "A chime for doubles, a thud for deletions.", c.sounds,
                 v -> c.sounds = v);
         y = toggleRow(g, "set.chat", x, y, width, "Chat line per drop", "What each drop was worth, plus the session net.",
