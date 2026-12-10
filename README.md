@@ -13,8 +13,8 @@ One jar runs on **Minecraft 26.2 and 26.3** (Fabric Loader 0.20.1+, Fabric API, 
 - **Movable, resizable HUD**: doubled and deleted counts with their coins, net profit, a luck bar and your latest
   drops. Drag it anywhere, scroll or drag its corner to resize (`/af hud`). Shows this session or all time.
 - **Chat tracking**: reads Hypixel's own lines:
-  - `WOMP WOMP! Your High Class Archfiend Helmet just DELETED a <item>!`
-  - `JACKPOT! Your High Class Archfiend Helmet just DOUBLED a <item>!`
+  - `WOMP WOMP! You Just DELETED a <item>!`
+  - `JACKPOT! You Just DOUBLED a <item>!`
   - the dye announcement `WOW! <player> found a <dye>!` / `An <adjective> 1/<chance> (<percentage>) chance! (+# Magic Find)` /
     `Tragically|Miraculously, this item was DELETED|DOUBLED by their High Class Archfiend Helmet!`. Dyes only count
     when `<player>` is you: the name is looked up in the tab list and its **UUID** compared with yours.

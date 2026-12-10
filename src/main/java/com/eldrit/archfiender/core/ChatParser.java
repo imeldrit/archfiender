@@ -14,9 +14,10 @@ import java.util.regex.Pattern;
  *
  * <p>Two shapes of message:
  * <pre>
- * WOMP WOMP! Your High Class Archfiend Helmet just DELETED a &lt;item&gt;!
- * JACKPOT! Your High Class Archfiend Helmet just DOUBLED a &lt;item&gt;!
+ * WOMP WOMP! You Just DELETED a &lt;item&gt;!
+ * JACKPOT! You Just DOUBLED a &lt;item&gt;!
  * </pre>
+ * (that is what Hypixel sends; the wiki's "Your High Class Archfiend Helmet just ..." wording is accepted too)
  * and the three-line dye announcement, which Hypixel shows for every player in the lobby:
  * <pre>
  * WOW! &lt;player&gt; found a &lt;dye&gt;!
@@ -31,7 +32,7 @@ import java.util.regex.Pattern;
  */
 public final class ChatParser {
     static final Pattern HELMET = Pattern.compile(
-            "^(?:WOMP WOMP!|JACKPOT!) Your High Class Archfiend Helmet just (DELETED|DOUBLED) (.+?)!?$");
+            "^(?:WOMP WOMP!|JACKPOT!) (?:Your High Class Archfiend Helmet|You) (?i:just) ((?i:DELETED|DOUBLED)) (.+?)!?$");
     static final Pattern DYE_FOUND = Pattern.compile(
             "^WOW! (?:\\[[^\\]]+\\] )?([A-Za-z0-9_]{1,16}) found (.+?)!$");
     static final Pattern DYE_ODDS = Pattern.compile(
@@ -129,7 +130,7 @@ public final class ChatParser {
     }
 
     private static DropType type(String word) {
-        return word.equals("DOUBLED") ? DropType.DOUBLED : DropType.DELETED;
+        return word.equalsIgnoreCase("DOUBLED") ? DropType.DOUBLED : DropType.DELETED;
     }
 
     static boolean isDye(String item) {

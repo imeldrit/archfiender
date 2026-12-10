@@ -106,7 +106,8 @@ public final class Tracker {
         if (overlay) return;
         String text = message.getString();
         // Cheap test first: almost no message is ours.
-        if (!text.contains("Archfiend Helmet") && !text.startsWith("WOW! ") && !text.contains(" chance!")) return;
+        if (!text.contains("WOMP WOMP!") && !text.contains("JACKPOT!") && !text.contains("Archfiend Helmet")
+                && !text.startsWith("WOW! ") && !text.contains(" chance!")) return;
         for (HelmetDrop drop : PARSER.accept(text)) handle(drop);
     }
 

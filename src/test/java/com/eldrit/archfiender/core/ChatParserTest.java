@@ -25,6 +25,19 @@ class ChatParserTest {
         assertFalse(d.dye());
     }
 
+    /** The wording Hypixel actually sends (seen in game), not the wiki's. */
+    @Test
+    void hypixelWording() {
+        HelmetDrop d = parser.accept("WOMP WOMP! You Just DELETED a Ever Regenerating Heart!").get(0);
+        assertEquals(DropType.DELETED, d.type());
+        assertEquals("Ever Regenerating Heart", d.item());
+        now.addAndGet(10_000);
+        d = parser.accept("§a§lJACKPOT! §r§7You Just §aDOUBLED §7a §5Warden Heart§7!").get(0);
+        assertEquals(DropType.DOUBLED, d.type());
+        assertEquals("Warden Heart", d.item());
+        assertTrue(parser.accept("[MVP+] Faker: WOMP WOMP! You Just DELETED a Warden Heart!").isEmpty());
+    }
+
     @Test
     void doubledWithAn() {
         HelmetDrop d = parser.accept("JACKPOT! Your High Class Archfiend Helmet just DOUBLED an End Stone Idol!").get(0);
