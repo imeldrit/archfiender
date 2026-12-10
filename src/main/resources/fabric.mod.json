@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "archfiender",
+  "version": "${version}",
+  "name": "Archfiender",
+  "description": "Tracks every drop your High Class Archfiend Helmet doubles or deletes on Hypixel SkyBlock: a movable HUD, a SkyCofl-priced profit tracker and achievements for the rarest drops.",
+  "authors": ["eldrit"],
+  "contact": {
+    "sources": "https://github.com/imeldrit/archfiender"
+  },
+  "license": "MIT",
+  "icon": "assets/archfiender/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.eldrit.archfiender.Archfiender"]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": ">=26.2 <26.4",
+    "fabric-api": "*",
+    "java": ">=25"
+  }
+}
